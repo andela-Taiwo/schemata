@@ -64,7 +64,7 @@ class Schema:
     indexes: dict[str, Index]
 
 
-def _quote(name: str) -> str:
+def quote(name: str) -> str:
     return '"' + name.replace('"', '""') + '"'
 
 
@@ -77,7 +77,7 @@ def read(conn: sqlite3.Connection) -> Schema:
         "WHERE schema = 'main' AND type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
     ).fetchall()
     for name, without_rowid, strict in listing:
-        q = _quote(name)
+        q = quote(name)
         columns = tuple(
             Column(cname, ctype, bool(notnull), default, pk)
             for _, cname, ctype, notnull, default, pk, hidden in conn.execute(
@@ -106,7 +106,7 @@ def read(conn: sqlite3.Connection) -> Schema:
             cols = tuple(
                 cname
                 for _, cid, cname, _desc, _coll, is_key in conn.execute(
-                    f"PRAGMA index_xinfo({_quote(iname)})"
+                    f"PRAGMA index_xinfo({quote(iname)})"
                 )
                 if is_key
             )
